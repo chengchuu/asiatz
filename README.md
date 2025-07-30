@@ -7,7 +7,7 @@ Asiatz is a Go library for converting timezones and other utilities, with a focu
 To use Asiatz in your Go project, you can import it using the following command:
 
 ```shell
-go get github.com/mazeyqian/asiatz
+go get github.com/chengchuu/asiatz
 ```
 
 ## Usage
@@ -15,7 +15,7 @@ go get github.com/mazeyqian/asiatz
 To use the timezone conversion functions, first import this package:
 
 ```go
-import "github.com/mazeyqian/asiatz"
+import "github.com/chengchuu/asiatz"
 ```
 
 Then, call the appropriate function with a time string in the format "HH:mm":
