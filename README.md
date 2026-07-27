@@ -1,74 +1,101 @@
-# asiatz
+# AsiaTZ
 
-Asiatz is a Go library for converting timezones and other utilities, with a focus on Asia Time Zone. It provides functions to convert various time zones to UTC time.
+AsiaTZ is a dependency-free Go package for converting fixed-offset Asian local times to UTC.
+Inputs and outputs use 24-hour `HH:mm` strings.
+
+AsiaTZ performs clock-time arithmetic with documented fixed offsets. It does not use dates,
+daylight-saving rules, or the IANA time-zone database.
 
 ## Installation
 
-To use Asiatz in your Go project, you can import it using the following command:
-
-```shell
+```bash
 go get github.com/chengchuu/asiatz
 ```
 
+AsiaTZ supports Go 1.19 and later.
+
 ## Usage
 
-To use the timezone conversion functions, first import this package:
-
 ```go
-import "github.com/chengchuu/asiatz"
-```
+package main
 
-Then, call the appropriate function with a time string in the format "HH:mm":
+import (
+	"fmt"
+	"log"
 
-```go
-utcTime, err := asiatz.ShanghaiToUTC("08:00")
-if err != nil {
-    // handle error
+	"github.com/chengchuu/asiatz"
+)
+
+func main() {
+	utcTime, err := asiatz.ShanghaiToUTC("08:00")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(utcTime) // 00:00
 }
-fmt.Println(utcTime) // Output: 00:00
 ```
 
-Here is a list of supported time zones and their corresponding functions:
-
-| Time Zone   | Function Name  |
-|-------------|----------------|
-| Shanghai    | ShanghaiToUTC  |
-| Tokyo       | TokyoToUTC     |
-| Hong Kong   | HongKongToUTC  |
-| Singapore   | SingaporeToUTC |
-| Taipei      | TaipeiToUTC    |
-| Seoul       | SeoulToUTC     |
-| Beijing     | BeijingToUTC   |
-| Dubai       | DubaiToUTC     |
-| Delhi       | DelhiToUTC     |
-| Jakarta     | JakartaToUTC   |
-| Bangkok     | BangkokToUTC   |
-| Pyongyang   | PyongyangToUTC |
-
-The `ToUTC` function is a helper function used by the timezone conversion functions in the `time_utils.go` file. It takes two arguments: `offset` and `timeString`.
-
-The `offset` argument specifies the UTC offset for the given time zone. For example, the UTC offset for Shanghai is +8, so you would pass 8 as the `offset` argument when converting a Shanghai time string to UTC.
-
-The `timeString` argument is a string in the format "HH:mm" that represents the time in the given time zone.
-
-The `ToUTC` function returns a string in the same format ("HH:mm") that represents the equivalent time in UTC.
-
-Here's an example usage of the `ToUTC` function:
+Use `ToUTC` for another fixed offset, including offsets with whole-minute fractions:
 
 ```go
-utcTime, err := ToUTC(8, "08:00")
-if err != nil {
-    // handle error
-}
-fmt.Println(utcTime) // Output: 00:00
+utcTime, err := asiatz.ToUTC(5.5, "05:30")
 ```
 
-In this example, we're converting a Shanghai time string ("08:00") to its equivalent UTC time string ("00:00"). We pass 8 as the `offset` argument since Shanghai's UTC offset is +8.
+## Named conversions
+
+| Location | Fixed offset | Function |
+| --- | ---: | --- |
+| Shanghai | UTC+08:00 | `ShanghaiToUTC` |
+| Tokyo | UTC+09:00 | `TokyoToUTC` |
+| Hong Kong | UTC+08:00 | `HongKongToUTC` |
+| Singapore | UTC+08:00 | `SingaporeToUTC` |
+| Taipei | UTC+08:00 | `TaipeiToUTC` |
+| Seoul | UTC+09:00 | `SeoulToUTC` |
+| Beijing | UTC+08:00 | `BeijingToUTC` |
+| Dubai | UTC+04:00 | `DubaiToUTC` |
+| Delhi | UTC+05:30 | `DelhiToUTC` |
+| Jakarta | UTC+07:00 | `JakartaToUTC` |
+| Bangkok | UTC+07:00 | `BangkokToUTC` |
+| Pyongyang | UTC+09:00 | `PyongyangToUTC` |
+
+Malformed times, out-of-range hours or minutes, and offsets that do not resolve to whole minutes
+return an error. Valid conversions wrap across midnight and return only a UTC clock time; they do
+not return a date.
+
+## Documentation
+
+- [Public website](https://chengchuu.github.io/asiatz/)
+- [Executable examples](https://chengchuu.github.io/asiatz/examples/)
+- [Generated API reference](https://chengchuu.github.io/asiatz/api/)
+- [Go package documentation](https://pkg.go.dev/github.com/chengchuu/asiatz)
+
+## Development
+
+```bash
+gofmt -w .
+go mod tidy
+go test ./...
+go test -race ./...
+go vet ./...
+go build ./...
+go run ./examples/basic
+go run ./cmd/sitegen build
+go run ./cmd/sitegen validate
+go run ./cmd/sitegen preview
+```
+
+The generated GitHub Pages artifact is written to `dist/pages`, ignored by Git, and rebuilt in CI.
+Do not edit generated Pages files by hand.
+
+Project-maintenance conventions are documented in [AGENTS.md](AGENTS.md). The template-derived
+identity checklist is retained in [guides/CUSTOMIZE.md](guides/CUSTOMIZE.md).
 
 ## Contributing
 
-If you find a bug or have an idea for a new feature, please open an issue on the GitHub repository. Pull requests are also welcome!
+Bug reports and focused pull requests are welcome through the
+[GitHub repository](https://github.com/chengchuu/asiatz).
 
 ## License
 
-This library is licensed under the MIT license. See the LICENSE file for more details.
+AsiaTZ is available under the [MIT License](LICENSE). Vendored website dependencies are documented
+in [guides/THIRD_PARTY_NOTICES.md](guides/THIRD_PARTY_NOTICES.md).

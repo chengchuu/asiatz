@@ -2,27 +2,38 @@ package asiatz
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 )
 
-// ToUTC converts a time string (HH:mm) from a specified timezone to UTC time string (HH:mm).
-func ToUTC(timezoneOffset float64, time string) (string, error) {
-	hour, err := strconv.Atoi(time[:2])
+// ToUTC converts an HH:mm clock time at timezoneOffset hours east of UTC to
+// an HH:mm UTC clock time. The offset must resolve to a whole number of minutes.
+func ToUTC(timezoneOffset float64, timeString string) (string, error) {
+	if len(timeString) != 5 || timeString[2] != ':' {
+		return "", fmt.Errorf("time must use HH:mm format")
+	}
+	offsetMinutes := timezoneOffset * 60
+	roundedOffsetMinutes := math.Round(offsetMinutes)
+	if math.IsNaN(offsetMinutes) || math.IsInf(offsetMinutes, 0) || math.Abs(offsetMinutes-roundedOffsetMinutes) > 1e-9 {
+		return "", fmt.Errorf("timezone offset must resolve to whole minutes")
+	}
+	hour, err := strconv.Atoi(timeString[:2])
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("parse hour: %w", err)
 	}
 	if hour < 0 || hour > 23 {
 		return "", fmt.Errorf("hour must be between 0 and 23")
 	}
-	minute, err := strconv.Atoi(time[3:])
+	minute, err := strconv.Atoi(timeString[3:])
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("parse minute: %w", err)
 	}
 	if minute < 0 || minute > 59 {
 		return "", fmt.Errorf("minute must be between 0 and 59")
 	}
 	totalMinutes := hour*60 + minute
-	utcTotalMinutes := ((totalMinutes-int(timezoneOffset*60))%1440 + 1440) % 1440
+	normalizedOffsetMinutes := int(math.Mod(roundedOffsetMinutes, 1440))
+	utcTotalMinutes := ((totalMinutes-normalizedOffsetMinutes)%1440 + 1440) % 1440
 	utcHour := utcTotalMinutes / 60
 	utcMinute := utcTotalMinutes % 60
 	utcTime := fmt.Sprintf("%02d:%02d", utcHour, utcMinute)
