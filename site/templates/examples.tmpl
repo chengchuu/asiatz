@@ -17,8 +17,9 @@
       <div class="row g-4">
         <div class="col-lg-4">
           <h2 id="basic-title">Run the basic command</h2>
-          <p>The generator reads this listing from <code>examples/basic/main.go</code>. It converts <code>08:00</code> in Shanghai at UTC+08:00 to a UTC clock time.</p>
-          <div class="code-panel"><pre><code>go run ./examples/basic</code></pre><p class="mb-1 text-body-secondary">Expected output</p><pre class="mb-0"><code>00:00</code></pre></div>
+          <p>The generator reads this listing from <code>examples/basic/main.go</code>. It demonstrates a Shanghai date-time crossing into the previous UTC year, followed by the existing clock-only conversion.</p>
+          <div class="code-panel"><pre><code>go run ./examples/basic</code></pre><p class="mb-1 text-body-secondary">Expected output</p><pre class="mb-0"><code>2025-12-31 17:01:01
+00:00</code></pre></div>
           <p class="mt-3 mb-0"><a href="{{.Config.RepositoryURL}}/blob/main/examples/basic/main.go">Open the basic example source on GitHub</a></p>
         </div>
         <div class="col-lg-8"><div class="code-panel"><pre class="mb-0"><code>{{.BasicExample}}</code></pre></div></div>
@@ -31,7 +32,7 @@
       <div class="row g-4">
         <div class="col-lg-4">
           <h2 id="test-title">Use executable examples</h2>
-          <p>The source-derived <code>ExampleShanghaiToUTC</code> and <code>ExampleToUTC</code> functions are compiled, and their output comments are checked by <code>go test ./...</code>.</p>
+          <p>The source-derived clock and date-time examples are compiled, and their output comments are checked by <code>go test ./...</code>.</p>
           <div class="code-panel"><pre class="mb-0"><code>go test ./...</code></pre></div>
           <p class="mt-3 mb-0"><a href="{{.Config.RepositoryURL}}/blob/main/example_test.go">Open the example test source on GitHub</a></p>
         </div>
@@ -44,8 +45,8 @@
     <div class="container">
       <h2 id="next-title">Continue from working code</h2>
       <div class="row g-4">
-        <article class="col-md-4"><h3 class="h5">Choose a named location</h3><p>Replace <code>ShanghaiToUTC</code> with another documented location helper while keeping the same strict <code>HH:mm</code> input and output format.</p></article>
-        <article class="col-md-4"><h3 class="h5">Use a custom offset</h3><p>Call <code>ToUTC</code> directly when the required fixed offset resolves to whole minutes, including half-hour and quarter-hour offsets.</p></article>
+        <article class="col-md-4"><h3 class="h5">Choose the result shape</h3><p>Use <code>ToUTC</code> for strict <code>HH:mm</code> clock results or <code>ToUTCDateTime</code> for complete calendar-aware results.</p></article>
+        <article class="col-md-4"><h3 class="h5">Use a custom offset</h3><p>Both generic functions accept fixed offsets that resolve to whole minutes, including half-hour and quarter-hour offsets.</p></article>
         <article class="col-md-4"><h3 class="h5">Check exact signatures</h3><p>The <a href="{{.Config.AssetURL "api/"}}">generated API documentation</a> lists every exported conversion function from the current package source.</p></article>
       </div>
     </div>

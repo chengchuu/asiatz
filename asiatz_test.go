@@ -96,3 +96,106 @@ func TestToUTCRejectsInvalidInput(t *testing.T) {
 		})
 	}
 }
+
+func TestToUTCDateTime(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		offset float64
+		input  string
+		want   string
+	}{
+		{name: "same day", offset: 7, input: "2026-08-20 15:45:30", want: "2026-08-20 08:45:30"},
+		{name: "previous day", offset: 9, input: "2026-06-15 03:30:00", want: "2026-06-14 18:30:00"},
+		{name: "previous month", offset: 8, input: "2026-03-01 01:00:00", want: "2026-02-28 17:00:00"},
+		{name: "previous year", offset: 8, input: "2026-01-01 01:01:01", want: "2025-12-31 17:01:01"},
+		{name: "leap day", offset: 8, input: "2024-03-01 01:00:00", want: "2024-02-29 17:00:00"},
+		{name: "half-hour offset", offset: 5.5, input: "2026-01-01 05:30:00", want: "2026-01-01 00:00:00"},
+		{name: "quarter-hour offset", offset: 5.75, input: "2026-01-01 05:45:00", want: "2026-01-01 00:00:00"},
+		{name: "negative offset next day", offset: -5, input: "2026-01-31 23:30:45", want: "2026-02-01 04:30:45"},
+		{name: "zero offset", offset: 0, input: "2026-07-01 12:34:56", want: "2026-07-01 12:34:56"},
+	}
+	for _, test := range tests {
+		test := test
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			got, err := ToUTCDateTime(test.offset, test.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != test.want {
+				t.Fatalf("ToUTCDateTime(%v, %q) = %q, want %q", test.offset, test.input, got, test.want)
+			}
+		})
+	}
+}
+
+func TestToUTCDateTimeRejectsInvalidInput(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		offset float64
+		input  string
+		want   string
+	}{
+		{name: "empty", offset: 8, input: "", want: "YYYY-MM-DD HH:mm:ss"},
+		{name: "invalid date", offset: 8, input: "2026-02-30 01:01:01", want: "parse date-time"},
+		{name: "invalid hour", offset: 8, input: "2026-01-01 24:00:00", want: "parse date-time"},
+		{name: "invalid minute", offset: 8, input: "2026-01-01 01:60:00", want: "parse date-time"},
+		{name: "invalid second", offset: 8, input: "2026-01-01 01:01:60", want: "parse date-time"},
+		{name: "slash separators", offset: 8, input: "2026/01/01 01:01:01", want: "YYYY-MM-DD HH:mm:ss"},
+		{name: "T separator", offset: 8, input: "2026-01-01T01:01:01", want: "YYYY-MM-DD HH:mm:ss"},
+		{name: "non-padded date", offset: 8, input: "2026-1-1 01:01:01", want: "YYYY-MM-DD HH:mm:ss"},
+		{name: "non-padded hour", offset: 8, input: "2026-01-01 1:01:01", want: "YYYY-MM-DD HH:mm:ss"},
+		{name: "NaN offset", offset: math.NaN(), input: "2026-01-01 01:01:01", want: "whole minutes"},
+		{name: "positive infinity", offset: math.Inf(1), input: "2026-01-01 01:01:01", want: "whole minutes"},
+		{name: "negative infinity", offset: math.Inf(-1), input: "2026-01-01 01:01:01", want: "whole minutes"},
+		{name: "fractional minute offset", offset: 5.501, input: "2026-01-01 01:01:01", want: "whole minutes"},
+		{name: "unsupported finite offset", offset: 1e20, input: "2026-01-01 01:01:01", want: "supported range"},
+		{name: "result outside four-digit years", offset: 8, input: "0000-01-01 01:01:01", want: "four-digit year"},
+	}
+	for _, test := range tests {
+		test := test
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			if _, err := ToUTCDateTime(test.offset, test.input); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("ToUTCDateTime error = %v, want text %q", err, test.want)
+			}
+		})
+	}
+}
+
+func TestNamedDateTimeConversions(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name    string
+		convert func(string) (string, error)
+		want    string
+	}{
+		{name: "Shanghai", convert: ShanghaiDateTimeToUTC, want: "2025-12-31 16:00:00"},
+		{name: "Tokyo", convert: TokyoDateTimeToUTC, want: "2025-12-31 15:00:00"},
+		{name: "Hong Kong", convert: HongKongDateTimeToUTC, want: "2025-12-31 16:00:00"},
+		{name: "Singapore", convert: SingaporeDateTimeToUTC, want: "2025-12-31 16:00:00"},
+		{name: "Taipei", convert: TaipeiDateTimeToUTC, want: "2025-12-31 16:00:00"},
+		{name: "Seoul", convert: SeoulDateTimeToUTC, want: "2025-12-31 15:00:00"},
+		{name: "Beijing", convert: BeijingDateTimeToUTC, want: "2025-12-31 16:00:00"},
+		{name: "Dubai", convert: DubaiDateTimeToUTC, want: "2025-12-31 20:00:00"},
+		{name: "Delhi", convert: DelhiDateTimeToUTC, want: "2025-12-31 18:30:00"},
+		{name: "Jakarta", convert: JakartaDateTimeToUTC, want: "2025-12-31 17:00:00"},
+		{name: "Bangkok", convert: BangkokDateTimeToUTC, want: "2025-12-31 17:00:00"},
+		{name: "Pyongyang", convert: PyongyangDateTimeToUTC, want: "2025-12-31 15:00:00"},
+	}
+	for _, test := range tests {
+		test := test
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			got, err := test.convert("2026-01-01 00:00:00")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != test.want {
+				t.Fatalf("conversion = %q, want %q", got, test.want)
+			}
+		})
+	}
+}

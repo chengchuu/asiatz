@@ -4,15 +4,17 @@ Guidance for automated coding agents working in `asiatz`.
 
 ## Scope and package contract
 
-AsiaTZ is a dependency-free Go package for converting fixed-offset Asian local times from strict
-24-hour `HH:mm` strings to UTC clock-time strings. The public package is the module-root `asiatz`
-package in `doc.go` and `asiatz.go`; the module path is owned by `go.mod` and mirrored in
-`site.config.json` for website generation.
+AsiaTZ is a dependency-free Go package for converting fixed-offset Asian local clock times and
+complete local date-times to UTC. The public package is the module-root `asiatz` package in
+`doc.go` and `asiatz.go`; the module path is owned by `go.mod` and mirrored in `site.config.json`
+for website generation.
 
-The named location helpers are part of a released public API. Preserve their signatures and fixed
+The named location helpers are part of the existing public API. Preserve their signatures and fixed
 offsets unless an intentional compatibility change is explicitly requested. `ToUTC` accepts numeric
-offsets that resolve to whole minutes. The package returns clock times only: it does not calculate
-dates, daylight-saving transitions, or IANA time-zone rules.
+offsets that resolve to whole minutes, converts strict `HH:mm`, and returns `HH:mm` without calendar
+information. `ToUTCDateTime` and the named date-time helpers use the same fixed offsets, convert
+strict `YYYY-MM-DD HH:mm:ss`, and preserve date rollover. Neither API family applies daylight-saving
+transitions, historical offset changes, or IANA time-zone rules.
 
 The package runtime uses only the Go standard library. Website code must not be imported by the
 public Go package. Website changes must not silently alter the public Go package contract. A public

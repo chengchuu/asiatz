@@ -30,7 +30,10 @@ func TestBuildCreatesAndValidatesStableRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, sourceDeclaration := range []string{"func main()", "func ExampleShanghaiToUTC()", "func ExampleToUTC()"} {
+	for _, sourceDeclaration := range []string{
+		"func main()", "func ExampleShanghaiToUTC()", "func ExampleToUTC()",
+		"func ExampleShanghaiDateTimeToUTC()", "func ExampleToUTCDateTime()",
+	} {
 		if !strings.Contains(string(examplesHTML), sourceDeclaration) {
 			t.Errorf("generated examples page is missing %q", sourceDeclaration)
 		}

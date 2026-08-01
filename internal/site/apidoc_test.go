@@ -19,8 +19,11 @@ func TestExtractAPIUsesExportedRootPackage(t *testing.T) {
 		t.Fatalf("package name = %q", docs.PackageName)
 	}
 	want := map[string]bool{
-		"ToUTC": false, "ShanghaiToUTC": false, "TokyoToUTC": false,
-		"DelhiToUTC": false, "PyongyangToUTC": false,
+		"DateTimeLayout": false, "ToUTC": false, "ToUTCDateTime": false,
+		"ShanghaiToUTC": false, "ShanghaiDateTimeToUTC": false,
+		"TokyoToUTC": false, "TokyoDateTimeToUTC": false,
+		"DelhiToUTC": false, "DelhiDateTimeToUTC": false,
+		"PyongyangToUTC": false, "PyongyangDateTimeToUTC": false,
 	}
 	for _, item := range docs.Items {
 		if _, ok := want[item.Name]; ok {

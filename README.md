@@ -1,10 +1,10 @@
 # AsiaTZ
 
-AsiaTZ is a dependency-free Go package for converting fixed-offset Asian local times to UTC.
-Inputs and outputs use 24-hour `HH:mm` strings.
+AsiaTZ is a dependency-free Go package for converting fixed-offset Asian local clock times and
+complete date-times to UTC. It supports strict `HH:mm` and `YYYY-MM-DD HH:mm:ss` values.
 
-AsiaTZ performs clock-time arithmetic with documented fixed offsets. It does not use dates,
-daylight-saving rules, or the IANA time-zone database.
+AsiaTZ uses documented fixed offsets. It does not apply daylight-saving transitions, historical
+offset changes, or IANA time-zone database rules.
 
 ## Installation
 
@@ -27,40 +27,50 @@ import (
 )
 
 func main() {
-	utcTime, err := asiatz.ShanghaiToUTC("08:00")
+	utcDateTime, err := asiatz.ShanghaiDateTimeToUTC("2026-01-01 01:01:01")
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(utcTime) // 00:00
+	fmt.Println(utcDateTime) // 2025-12-31 17:01:01
 }
 ```
 
-Use `ToUTC` for another fixed offset, including offsets with whole-minute fractions:
+Use `ToUTCDateTime` for another fixed offset, including offsets with whole-minute fractions:
+
+```go
+utcDateTime, err := asiatz.ToUTCDateTime(5.75, "2026-01-01 05:45:30")
+```
+
+Date-time conversions accept and return exactly `YYYY-MM-DD HH:mm:ss`, preserve seconds, and retain
+day, month, year, and leap-year rollover. `DateTimeLayout` exposes the matching Go layout.
+
+The existing clock-time API remains available when calendar information is not needed:
 
 ```go
 utcTime, err := asiatz.ToUTC(5.5, "05:30")
+// utcTime is "00:00"
 ```
 
 ## Named conversions
 
-| Location | Fixed offset | Function |
-| --- | ---: | --- |
-| Shanghai | UTC+08:00 | `ShanghaiToUTC` |
-| Tokyo | UTC+09:00 | `TokyoToUTC` |
-| Hong Kong | UTC+08:00 | `HongKongToUTC` |
-| Singapore | UTC+08:00 | `SingaporeToUTC` |
-| Taipei | UTC+08:00 | `TaipeiToUTC` |
-| Seoul | UTC+09:00 | `SeoulToUTC` |
-| Beijing | UTC+08:00 | `BeijingToUTC` |
-| Dubai | UTC+04:00 | `DubaiToUTC` |
-| Delhi | UTC+05:30 | `DelhiToUTC` |
-| Jakarta | UTC+07:00 | `JakartaToUTC` |
-| Bangkok | UTC+07:00 | `BangkokToUTC` |
-| Pyongyang | UTC+09:00 | `PyongyangToUTC` |
+| Location | Fixed offset | Clock helper | Date-time helper |
+| --- | ---: | --- | --- |
+| Shanghai | UTC+08:00 | `ShanghaiToUTC` | `ShanghaiDateTimeToUTC` |
+| Tokyo | UTC+09:00 | `TokyoToUTC` | `TokyoDateTimeToUTC` |
+| Hong Kong | UTC+08:00 | `HongKongToUTC` | `HongKongDateTimeToUTC` |
+| Singapore | UTC+08:00 | `SingaporeToUTC` | `SingaporeDateTimeToUTC` |
+| Taipei | UTC+08:00 | `TaipeiToUTC` | `TaipeiDateTimeToUTC` |
+| Seoul | UTC+09:00 | `SeoulToUTC` | `SeoulDateTimeToUTC` |
+| Beijing | UTC+08:00 | `BeijingToUTC` | `BeijingDateTimeToUTC` |
+| Dubai | UTC+04:00 | `DubaiToUTC` | `DubaiDateTimeToUTC` |
+| Delhi | UTC+05:30 | `DelhiToUTC` | `DelhiDateTimeToUTC` |
+| Jakarta | UTC+07:00 | `JakartaToUTC` | `JakartaDateTimeToUTC` |
+| Bangkok | UTC+07:00 | `BangkokToUTC` | `BangkokDateTimeToUTC` |
+| Pyongyang | UTC+09:00 | `PyongyangToUTC` | `PyongyangDateTimeToUTC` |
 
-Malformed times, out-of-range hours or minutes, and offsets that do not resolve to whole minutes
-return an error. Valid conversions wrap across midnight and return only a UTC clock time; they do
-not return a date.
+Malformed or non-zero-padded values, invalid calendar values, and offsets that do not resolve to
+whole minutes return an error. `ToUTC` and named clock helpers return only `HH:mm`.
+`ToUTCDateTime` and named date-time helpers return the complete UTC date and time.
 
 ## Documentation
 

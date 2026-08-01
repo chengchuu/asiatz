@@ -2,7 +2,7 @@
   "packageName": "asiatz",
   "displayName": "AsiaTZ",
   "modulePath": "github.com/chengchuu/asiatz",
-  "description": "Convert fixed-offset Asian local times in HH:mm format to UTC with a small, dependency-free Go API.",
+  "description": "Convert fixed-offset Asian local times and complete date-times to UTC with a small, dependency-free Go API.",
   "repository": {
     "owner": "chengchuu",
     "name": "asiatz"
@@ -47,7 +47,7 @@
       "name": "home",
       "outputPath": "index.html",
       "path": "",
-      "title": "AsiaTZ | Convert Asian local times to UTC in Go",
+      "title": "AsiaTZ | Convert Asian local date-times to UTC in Go",
       "schemaType": "SoftwareSourceCode"
     },
     {

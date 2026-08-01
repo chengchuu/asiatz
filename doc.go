@@ -1,6 +1,8 @@
-// Package asiatz converts fixed-offset Asian local times to UTC.
+// Package asiatz converts fixed-offset Asian local times and date-times to UTC.
 //
-// Inputs and outputs use 24-hour HH:mm strings. The named helpers use the
-// documented fixed UTC offsets and do not perform date, daylight-saving, or
-// IANA time-zone database calculations.
+// Clock-time functions accept and return strict 24-hour HH:mm strings.
+// Date-time functions accept and return strict YYYY-MM-DD HH:mm:ss strings and
+// preserve calendar rollover. The named helpers use documented fixed UTC
+// offsets; they do not apply daylight-saving transitions, historical offset
+// changes, or IANA time-zone database rules.
 package asiatz
