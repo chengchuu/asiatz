@@ -38,9 +38,10 @@ usage, homepage usage, and regenerated API documentation.
 - `site/assets/vendor`: website-only Bootstrap 5.3.8 assets.
 - `site/assets/icons`: source favicon, PWA, maskable, Apple-touch, and Open Graph artwork.
 - `dist/pages`: canonical generated Pages artifact; ignored by Git and generated in CI.
-- `.github/workflows/ci.yml`: package and final-site quality gates.
-- `.github/workflows/pages.yml`: validated Pages artifact upload and deployment.
-- `guides/CUSTOMIZE.md`: ordered identity and project-structure customization checklist.
+- `.github/workflows/ci.yml`: package and final-site quality gates on a Go matrix: the `go.mod`
+  minimum (`1.19.x`) and exact Go `1.26.12`.
+- `.github/workflows/pages.yml`: validated Pages artifact upload and deployment, built with exact Go
+  `1.26.12`.
 
 ## Stable website contract
 
@@ -88,8 +89,8 @@ or package GoDoc, then rebuild. CI generates `dist/pages`; do not commit it.
 Keep package examples, README, tests, and API documentation aligned. Add deterministic tests for new
 conversion behavior, derivation, metadata, route, scope, or validation logic. Keep checks independent
 of external network services. Preserve accessible focus, semantic landmarks, initial content, one
-`h1` per page, and accurate metadata. Follow `guides/CUSTOMIZE.md` when changing identity so module,
-repository, Pages, theme, PWA, icon, workflow, and documentation values move together.
+`h1` per page, and accurate metadata. When changing project identity, update the module, repository,
+Pages, theme, PWA, icons, workflows, and documentation together.
 
 Do not add runtime dependencies without a documented consumer benefit. Do not add Node.js merely
 for site generation; Bootstrap is vendored website input. Do not publish releases or tags unless

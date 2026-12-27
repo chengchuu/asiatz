@@ -97,8 +97,7 @@ go run ./cmd/sitegen preview
 The generated GitHub Pages artifact is written to `dist/pages`, ignored by Git, and rebuilt in CI.
 Do not edit generated Pages files by hand.
 
-Project-maintenance conventions are documented in [AGENTS.md](AGENTS.md). The template-derived
-identity checklist is retained in [guides/CUSTOMIZE.md](guides/CUSTOMIZE.md).
+Project-maintenance conventions are documented in [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
